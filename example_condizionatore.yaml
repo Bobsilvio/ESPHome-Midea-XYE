@@ -1,0 +1,136 @@
+esphome:
+  name: esp32-unical
+  friendly_name: Unical
+  min_version: 2026.5.0
+  name_add_mac_suffix: false
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+logger:
+  level: DEBUG
+  baud_rate: 0
+  task_log_buffer_size: 2048
+
+api:
+
+ota:
+  - platform: esphome
+
+safe_mode:
+
+wifi:
+  ssid: !secret wifi_secret_ssid
+  password: !secret wifi_secret_password
+  ap:
+    ssid: "ESPHOME Unical Hotspot"
+    password: !secret wifi_secret_fallback_password
+
+captive_portal:
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/Bobsilvio/ESPHome-Midea-XYE
+      ref: v0.2.13
+    components: [midea_xye]
+
+uart:
+  rx_pin: RX
+  tx_pin: TX
+  baud_rate: 4800
+
+sensor:
+  - platform: homeassistant
+    id: current_temperature
+    entity_id: sensor.temperatura_media
+
+  - platform: internal_temperature
+    name: "ESP32 Internal Temperature"
+    state_class: measurement
+    device_class: temperature
+    unit_of_measurement: "°C"
+
+climate:
+  - platform: midea_xye
+    name: "Unical"
+    period: 1s
+    timeout: 100ms
+    use_fahrenheit: false
+    compressor_aware_action: true
+    sync_fan_mode_from_device: true
+    follow_me_sensor: current_temperature
+
+    visual:
+      min_temperature: 16 °C
+      max_temperature: 30 °C
+      temperature_step: 1.0 °C
+
+    supported_modes:
+      - FAN_ONLY
+      - COOL
+      - HEAT
+      - DRY
+      - HEAT_COOL
+
+    supported_presets:
+      - ECO
+      - BOOST
+      - SLEEP
+
+    custom_fan_modes:
+      - TURBO
+
+    static_pressure:
+      name: "Static Pressure"
+
+    # --- Timer (scrittura da HA, in ore — step 0.25h = 15 min) ---
+    timer_start_number:
+      name: "Timer accensione"
+      icon: "mdi:timer-play"
+    timer_stop_number:
+      name: "Timer spegnimento"
+      icon: "mdi:timer-stop"
+
+    # --- Timer (lettura stato AC, in minuti) ---
+    timer_start:
+      name: "Timer accensione (min)"
+    timer_stop:
+      name: "Timer spegnimento (min)"
+
+    # --- Temperature ---
+    outdoor_temperature:
+      name: "Temperatura esterna"
+    internal_current_temperature:
+      name: "Temperatura interna T1"
+    temperature_2a:
+      name: "Temperatura T2a"
+      entity_category: diagnostic
+    temperature_2b:
+      name: "Temperatura T2b"
+      entity_category: diagnostic
+    temperature_3:
+      name: "Temperatura T3"
+      entity_category: diagnostic
+
+    # --- Operativo ---
+    fan_speed:
+      name: "Velocità ventola"
+    current:
+      name: "Corrente"
+
+    # --- Diagnostica ---
+    error_flags:
+      name: "Codici errore"
+      entity_category: diagnostic
+    protect_flags:
+      name: "Flag protezione"
+      entity_category: diagnostic
+
+    # --- Binari ---
+    defrost:
+      name: "Sbrinamento attivo"
+    compressor_active:
+      name: "Compressore attivo"
